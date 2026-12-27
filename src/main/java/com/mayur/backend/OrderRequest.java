@@ -1,7 +1,9 @@
 package com.mayur.backend;
 
+import jakarta.validation.constraints.*;
+
 public record OrderRequest(
-        OrderType type,
-        double price,
-        int quantity
+        @NotNull OrderType type,
+        @Positive double price,
+        @Positive int quantity
 ) {}

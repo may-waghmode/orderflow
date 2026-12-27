@@ -1,9 +1,12 @@
 package com.mayur.backend;
 
 import java.util.Collection;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import jakarta.validation.Valid;
 
 @RestController
 public class OrderController {
@@ -17,7 +20,7 @@ public class OrderController {
     // Create order
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
-    public Order add(@RequestBody OrderRequest request) {
+    public Order add(@Valid @RequestBody OrderRequest request) {
         return service.place(request);
     }
 
@@ -37,7 +40,7 @@ public class OrderController {
     @PutMapping("/orders/{id}")
     public Order update(
             @PathVariable int id,
-            @RequestBody OrderUpdateRequest request) {
+            @Valid @RequestBody OrderUpdateRequest request) {
 
         return service.update(id, request);
     }
@@ -49,5 +52,10 @@ public class OrderController {
         service.delete(id);
 
         return "Order deleted successfully";
+    }
+
+    @GetMapping("/users/{id}/orders")
+    public List<Order> userOrders(@PathVariable int id) {
+        return service.byUser(id);
     }
 }

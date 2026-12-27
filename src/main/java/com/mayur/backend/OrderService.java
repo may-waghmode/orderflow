@@ -1,13 +1,18 @@
 package com.mayur.backend;
 
 import java.util.Collection;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class OrderService {
+    private static final Logger log =
+            LoggerFactory.getLogger(OrderService.class);
 
     private final OrderRepository repository;
 
@@ -16,17 +21,14 @@ public class OrderService {
     }
 
     // Create order
-    public Order place(OrderRequest request) {
+    public Order place(OrderRequest r) {
 
-        validate(request.price(), request.quantity());
+        log.info("Placing {} order at price {}", r.type(), r.price());
 
-        return repository.create(
-                request.type(),
-                request.price(),
-                request.quantity()
+        return repository.save(
+                new Order(r.type(), r.price(), r.quantity())
         );
     }
-
     // Get all orders
     public Collection<Order> all() {
         return repository.findAll();
@@ -47,16 +49,12 @@ public class OrderService {
 
         validate(request.price(), request.quantity());
 
-        Order existingOrder = one(id);
+        Order order = one(id);
 
-        Order updatedOrder = new Order(
-                id,
-                existingOrder.getType(),
-                request.price(),
-                request.quantity()
-        );
+        order.setPrice(request.price());
+        order.setQuantity(request.quantity());
 
-        return repository.update(updatedOrder);
+        return repository.save(order);
     }
 
     // Delete order
@@ -65,6 +63,10 @@ public class OrderService {
         one(id); // Check whether order exists
 
         repository.delete(id);
+    }
+
+    public List<Order> byUser(int userId) {
+        return repository.findByUserId(userId);
     }
 
     // Common validation

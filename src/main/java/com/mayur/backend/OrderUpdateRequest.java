@@ -1,6 +1,8 @@
 package com.mayur.backend;
 
+import jakarta.validation.constraints.Positive;
+
 public record OrderUpdateRequest(
-        double price,
-        int quantity
+        @Positive double price,
+        @Positive int quantity
 ) {}
